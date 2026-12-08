@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sadaru Phone Parts Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+Sinhala:wght@600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Sinhala', 'JetBrains Mono', sans-serif;
+      background: radial-gradient(circle at top, #102438 0%, #060811 65%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(13, 18, 33, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', 'Noto Sans Sinhala', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #67e8f9;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    input, select {
+      width: 100%;
+      background: #050811;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .parts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .part-mini {
+      background: #060913;
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+
+    .part-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .part-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #a7f3d0;
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cyan {
+      background: #00e5ff;
+      color: #041019;
+    }
+
+    .btn-green {
+      background: #10b981;
+      color: #041019;
+    }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>SADARU PHONE PARTS FINDER</h1>
+      <p class="sub">Phone model එකේ නම ගහන්න හෝ list එකෙන් තෝරන්න — ඒ phone එකේ parts පොඩි cards වලින් පෙන්වයි. (List එකේ නැති phone එකකට online parts search කරන්නත් පුළුවන්.)</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="searchPhone">Phone Model Name ගහන්න</label>
+          <input type="text" id="searchPhone" placeholder="උදා: Redmi 12C, Galaxy M02, iPhone 13" />
+        </div>
+        <div>
+          <label for="selectPhone">Saved Models List</label>
+          <select id="selectPhone"></select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-cyan" id="btnSearchWeb">🔎 Online Parts Search</button>
+        <button class="btn-dark" id="btnCopyParts">📋 Copy Parts List</button>
+      </div>
+
+      <div id="selectedModelHeading" style="margin-top: 12px; font-weight: 900; font-size: 0.92rem; color: #67e8f9;"></div>
+      <div class="parts-grid" id="partsGrid"></div>
+      <div class="status" id="statusMsg">Ready.</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 0.9rem; font-weight: 900; color: #fde047; margin-bottom: 8px;">➕ අලුත් Phone Model එකක් Add කරන්න</div>
+      <div class="grid-2">
+        <div>
+          <label for="newModel">New Phone Model</label>
+          <input type="text" id="newModel" placeholder="උදා: Realme C55 / Redmi Note 12" />
+        </div>
+        <div>
+          <label for="newParts">Parts (Comma වලින් වෙන් කරන්න)</label>
+          <input type="text" id="newParts" placeholder="LCD Display, Battery, Charging Board, Back Cover" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-green" id="btnAddModel">💾 Save Model</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'sadaru_phone_parts_db_v1';
+
+    const standardParts = [
+      'LCD / AMOLED Display Assembly',
+      'Battery Replacement',
+      'Charging Port / Sub Board',
+      'Back Cover / Housing',
+      'Rear Camera Glass / Lens',
+      'Earpiece / Loud Speaker'
+    ];
+
+    const defaultDb = {
+      'Redmi 12C': ['6.71" HD+ LCD Display', '5000mAh BN5C Battery', 'Micro-USB Charging Board', 'Back Cover', 'Fingerprint / Power Flex'],
+      'Samsung Galaxy M02': ['6.5" PLS IPS LCD Display', '5000mAh EB-BA025ABY Battery', 'Micro-USB Charging Port', 'Back Panel', 'Speaker & Mic Module'],
+      'iPhone 13': ['6.1" Super Retina XDR OLED Display', 'iPhone 13 Battery', 'Lightning Charging Flex', 'Back Glass / Housing', 'TrueDepth & Rear Camera Module'],
+      'Blackview Tab 90': ['10.92" HD+ IPS Tablet Display', '8200mAh Tablet Battery', 'USB-C Charging Port', 'Tablet Back Cover', 'Speakers & Camera']
+    };
+
+    function loadDb() {
+      try {
+        return { ...defaultDb, ...(JSON.parse(localStorage.getItem(KEY)) || {}) };
+      } catch {
+        return { ...defaultDb };
+      }
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
+
+    const searchPhone = document.getElementById('searchPhone');
+    const selectPhone = document.getElementById('selectPhone');
+    const partsGrid = document.getElementById('partsGrid');
+    const selectedModelHeading = document.getElementById('selectedModelHeading');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let currentModel = '';
+    let currentParts = [];
+
+    function populateSelect(filterText = '') {
+      const db = loadDb();
+      const q = filterText.trim().toLowerCase();
+      const keys = Object.keys(db).filter(k => !q || k.toLowerCase().includes(q));
+
+      selectPhone.innerHTML = '';
+      if (keys.length) {
+        keys.forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          selectPhone.appendChild(opt);
+        });
+        renderModel(keys[0], db[keys[0]]);
+      } else {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = q ? `"${searchPhone.value.trim()}" (Custom Search)` : 'No models';
+        selectPhone.appendChild(opt);
+        const queryName = searchPhone.value.trim() || 'Phone Model';
+        renderModel(queryName, standardParts, true);
+      }
+    }
+
+    function renderModel(modelName, partsArr, isGeneric = false) {
+      currentModel = modelName;
+      currentParts = partsArr;
+      selectedModelHeading.textContent = isGeneric
+        ? `${modelName} — Standard Parts Checklist`
+        : `${modelName} — Available Parts (${partsArr.length})`;
+
+      partsGrid.innerHTML = partsArr.map((p, i) => `
+        <div class="part-mini">
+          <div class="part-name">${i + 1}. ${p}</div>
+          <div class="part-note">${isGeneric ? 'General replacement part' : `Model: ${modelName}`}</div>
+        </div>
+      `).join('');
+    }
+
+    searchPhone.addEventListener('input', () => {
+      populateSelect(searchPhone.value);
+    });
+
+    selectPhone.addEventListener('change', () => {
+      const db = loadDb();
+      const chosen = selectPhone.value;
+      if (chosen && db[chosen]) {
+        renderModel(chosen, db[chosen]);
+      }
+    });
+
+    document.getElementById('btnAddModel').addEventListener('click', () => {
+      const mName = document.getElementById('newModel').value.trim();
+      const rawParts = document.getElementById('newParts').value.trim();
+      if (!mName) return;
+
+      const parsed = rawParts
+        ? rawParts.split(',').map(s => s.trim()).filter(Boolean)
+        : standardParts;
+
+      const db = loadDb();
+      db[mName] = parsed;
+      saveDb(db);
+
+      document.getElementById('newModel').value = '';
+      document.getElementById('newParts').value = '';
+      searchPhone.value = '';
+      populateSelect('');
+      selectPhone.value = mName;
+      renderModel(mName, parsed);
+      statusMsg.textContent = `"${mName}" parts list එකට save කළා!`;
+    });
+
+    document.getElementById('btnSearchWeb').addEventListener('click', () => {
+      const qModel = searchPhone.value.trim() || currentModel || 'mobile phone';
+      const q = encodeURIComponent(`${qModel} replacement parts display battery`);
+      window.open(`https://www.google.com/search?q=${q}`, '_blank', 'noopener');
+    });
+
+    document.getElementById('btnCopyParts').addEventListener('click', async () => {
+      const text = `📱 ${currentModel} Parts:\n` + currentParts.map((p, i) => `${i + 1}. ${p}`).join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        statusMsg.textContent = `${currentModel} parts list copy කළා!`;
+      } catch {
+        statusMsg.textContent = text;
+      }
+    });
+
+    populateSelect('');
+  </script>
+</body>
+</html>
